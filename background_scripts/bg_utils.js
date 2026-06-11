@@ -6,7 +6,7 @@ import { TabRecency } from "./tab_recency.js";
 // enabled on `about:config` of Firefox.
 export function isFirefox() {
   // Only Firefox has a `browser` object defined.
-  return globalThis.browser
+  return globalThis.browser?.runtime?.getURL
     // We want this browser check to also cover Firefox variants, like LibreWolf. See #3773.
     // We could also just check browserInfo.name against Firefox and Librewolf.
     ? browser.runtime.getURL("").startsWith("moz")
@@ -14,7 +14,8 @@ export function isFirefox() {
 }
 
 export async function getFirefoxVersion() {
-  return globalThis.browser ? (await browser.runtime.getBrowserInfo()).version : null;
+  if (typeof globalThis.browser?.runtime?.getBrowserInfo !== "function") return null;
+  return (await browser.runtime.getBrowserInfo()).version;
 }
 
 // TODO(philc): tabRecency imports bg_utils. We should resovle the cycle for the sake of clarity.
